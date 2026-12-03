@@ -1,2 +1,4 @@
 __pycache__/
 ledger/__pycache__/
+tests/__pycache__/
+*.json

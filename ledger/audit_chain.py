@@ -2,6 +2,8 @@ import hashlib
 import json
 import base64
 import time
+from pathlib import Path
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
 
@@ -59,3 +61,27 @@ class AuditChain:
             expected_prev = item["hash"]
 
         return True, "Audit chain valid"
+
+    def export_public_key_pem(self) -> str:
+        pem = self.public_key.public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        return pem.decode("utf-8")
+
+    def save_to_json(self, file_path: str):
+        data = {
+            "public_key_pem": self.export_public_key_pem(),
+            "entries": self.entries,
+        }
+        Path(file_path).write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+    @classmethod
+    def load_from_json(cls, file_path: str, private_key: ed25519.Ed25519PrivateKey | None = None):
+        raw = json.loads(Path(file_path).read_text(encoding="utf-8"))
+        dummy_key = private_key or ed25519.Ed25519PrivateKey.generate()
+        chain = cls(dummy_key)
+        if private_key is None:
+            chain.public_key = serialization.load_pem_public_key(raw["public_key_pem"].encode("utf-8"))
+        chain.entries = raw["entries"]
+        return chain
