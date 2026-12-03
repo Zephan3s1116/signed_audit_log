@@ -28,4 +28,8 @@ pip install -r requirements.txt
 python demo.py
 python -m unittest discover -s tests
 ```
+
+## Persistence & Public Key Export
+
+Save and reload a signed chain from JSON while preserving the signer public key.
 # Quick verification check
