@@ -28,3 +28,4 @@ pip install -r requirements.txt
 python demo.py
 python -m unittest discover -s tests
 ```
+# Quick verification check
